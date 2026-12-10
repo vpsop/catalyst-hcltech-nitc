@@ -60,9 +60,12 @@ app/db.py              connect() -> psycopg, dict rows, pgvector registered
 app/text.py            ticket_text() / chunk_text(): the exact text that gets embedded
 app/adapters/embeddings.py  get_embedder / embed_query / embed_texts
 app/adapters/llm.py    chat_json(system, user) -> dict (Groq, JSON mode); LLMError
-app/retrieval.py       hybrid search: find_duplicates, find_evidence, search_tickets, search_kb
+app/retrieval.py       hybrid search: find_duplicates, find_evidence, search_tickets, search_kb; list_tickets (filters only)
 app/classify.py        classify(): neighbour vote, Groq fallback
-app/policy.py          ticket_sensitivity() and passes_quality_gate(), shared by ingest and the pipeline
+app/policy.py          ticket_sensitivity(), passes_quality_gate(), ROLES (X-Role -> sensitivity levels)
+app/main.py            FastAPI app: routes, CORS, X-Role caller, model warm-up at startup
+app/schemas.py         request bodies (AnalyzeRequest, FeedbackRequest, ResolveRequest)
+app/services.py        ticket detail, resolve (+ quality gate), feedback, MTTR, audit export
 app/pipeline.py        analyze(): classify -> duplicates -> draft -> confidence -> store
 app/resolution.py      draft_resolution(): Groq steps citing evidence IDs, checked; draft / needs_review / escalate
 scripts/ingest.py      load the 3 CSVs in data/ into Postgres with embeddings (--reset, --no-embed)
@@ -143,9 +146,28 @@ The `related_clusters` column in `kb_articles` is carried over from the CSV and 
      - Input is not redacted for PII yet.
      - The first call takes about 6 s extra to load the embedding model.
 
+6. **API** (`app/main.py`; run with `uv run uvicorn app.main:app --reload`):
+   - **Roles:** the `X-Role` header is `analyst` (public + internal, the default) or `security` (adds restricted). Any other value gets 400. There is no login.
+   - **Hidden tickets:** a ticket the caller may not see returns 404 everywhere, so its existence isn't revealed.
+   - `GET /health`, `GET /taxonomy` (categories, subcategories, groups, intents, priorities, roles).
+   - `POST /analyze` (`?dry_run=true` stores nothing) returns the pipeline result dict.
+   - `POST /feedback` takes `analysis_id`, `target_type` (similar_ticket / recommendation / classification), `target_id` and `verdict` (useful / incorrect / unresolved). 404 if the analysis isn't visible.
+   - `GET /tickets/search`: with `q` it runs a hybrid search; without `q` it lists tickets newest first. Filters: category, subcategory, status (repeatable), service, environment, assignment_group, created_from, created_to, limit.
+   - `GET /tickets/{id}` returns the ticket, its events, its analyses and the latest analysis result.
+   - `POST /tickets/{id}/resolve` takes `status` (resolved / closed), `resolution_notes` and optional corrected labels, checked against the taxonomy. It:
+     - sets `is_reference` through the quality gate, so a resolved ticket becomes evidence straight away;
+     - never downgrades a restricted ticket;
+     - logs a `resolved` event, with `assisted` true if the ticket was analysed;
+     - returns 409 if the ticket is already resolved or closed.
+   - `GET /metrics/mttr` gives the mean and median hours to resolve, baseline (seed data, synthetic) vs assisted, overall and by priority and category, plus the average seconds from created to analysed.
+   - `GET /audit/export` is JSON Lines: one analysis per line with input, result, decision, model versions and its feedback.
+   - Endpoints are sync `def`, so the blocking pipeline runs in the thread pool. A DB outage returns 503. CORS allows the Vite dev server on port 5173.
+   - LOW escalation without a voted group goes to "Service Desk L1", a real group in the data.
+   - Port 8000 may be taken by the older project in `~/Documents/catalyst-hcltech-nitc`. Use `--port 8001` if so.
+
 ## Next steps (agreed order)
 
-1. A FastAPI API (`/analyze`, `/feedback`, `/tickets/search`, `/tickets/{id}/resolve`, `/metrics/mttr`), then hook up the frontend.
+1. Hook up the frontend (React + Vite) to the API.
 
 After that: MTTR measurement, worked examples, the evaluation report and the README.
 
@@ -157,6 +179,7 @@ uv sync
 uv run python -m scripts.ingest            # --reset to truncate first
 uv run python -m scripts.search "account locked after password change" [--mode evidence]
 uv run python -m scripts.classify "printer jams" --description "..." [--no-llm]
+uv run uvicorn app.main:app --reload [--port 8001]   # API, docs at /docs
 uv run python -m scripts.analyze "sap fiori 503" --description "..." [--service ...] [--dry-run] [--json]
 uv run python -m scripts.draft "vpn certificate error" --description "..." [--sensitivity ...] [--no-llm]
 ```

@@ -43,7 +43,7 @@ from app.resolution import ResolutionDraft, draft_resolution
 from app.retrieval import TicketHit, TicketQuery, find_duplicates
 
 DECISIONS = {"HIGH": "recommend", "MEDIUM": "recommend_with_caution", "LOW": "escalate"}
-FALLBACK_GROUP = "Service Desk"
+FALLBACK_GROUP = "Service Desk L1"   # an assignment group in the seed data
 
 
 @dataclass
