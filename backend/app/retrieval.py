@@ -61,6 +61,7 @@ class TicketHit:
     status: str
     category: str | None
     subcategory: str | None
+    intent: str | None
     priority: str | None
     service: str | None
     assignment_group: str | None
@@ -241,7 +242,7 @@ def search_tickets(
             return []
 
         rows = {r["id"]: r for r in conn.execute(
-            """SELECT id, title, status, category, subcategory, priority, service,
+            """SELECT id, title, status, category, subcategory, intent, priority, service,
                       assignment_group, created_at, resolved_at, resolution_notes
                FROM tickets WHERE id = ANY(%s)""",
             (top,),
@@ -256,7 +257,7 @@ def search_tickets(
         sim = similarity.get(tid)
         hits.append(TicketHit(
             ticket_id=tid, title=r["title"], status=r["status"], category=r["category"],
-            subcategory=r["subcategory"], priority=r["priority"], service=r["service"],
+            subcategory=r["subcategory"], intent=r["intent"], priority=r["priority"], service=r["service"],
             assignment_group=r["assignment_group"], created_at=r["created_at"],
             resolved_at=r["resolved_at"], resolution_notes=r["resolution_notes"],
             score=fused[tid], semantic_similarity=sim, keyword_rank=kw_rank.get(tid),

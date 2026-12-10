@@ -4,6 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 
@@ -27,6 +28,16 @@ class Settings(BaseSettings):
                                        # possible duplicate; a starting value, not tuned
     kb_chunks_per_article: int = 2     # cap so one long article can't fill the evidence list
 
+    # Classification (app/classify.py). Neighbours are resolved/closed tickets.
+    knn_neighbours: int = 10           # how many search hits to look at
+    knn_min_similarity: float = 0.50   # a hit counts as a neighbour at or above this
+    knn_min_neighbours: int = 3        # fewer neighbours than this -> ask the LLM
+    knn_min_agreement: float = 0.60    # category vote share below this -> ask the LLM
+
+    # LLM (Groq)
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    llm_timeout_s: float = 30.0
 
 @lru_cache
 def get_settings() -> Settings:
