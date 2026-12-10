@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     evidence_excerpt_chars: int = 1200     # per evidence item in the prompt
     step_min_support: float = 0.30         # share of a step's words found in its cited evidence
 
+    # Overall confidence (app/pipeline.py)
+    confidence_high_category: float = 0.70  # category vote share needed for HIGH
+
     # LLM (Groq)
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"

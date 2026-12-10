@@ -7,8 +7,8 @@ Every ticket is loaded as a standalone row.
 
 Derived on load:
   tickets.affected_services   the ';'-separated CSV value as TEXT[]; service = first entry
-  tickets.sensitivity         SENSITIVE_SUBCATEGORIES below -> 'restricted', else 'internal'
-  tickets.is_reference        quality gate (passes_quality_gate below)
+  tickets.sensitivity         app/policy.py SENSITIVE_SUBCATEGORIES -> 'restricted', else 'internal'
+  tickets.is_reference        quality gate (app/policy.py passes_quality_gate)
   embeddings                  tickets: title + description + symptoms
                               KB chunks: article title + section + chunk text
 
@@ -37,38 +37,7 @@ import psycopg
 
 from app.config import get_settings
 from app.db import connect
-
-# Tickets in these (category, subcategory) pairs may only be seen by roles allowed
-# 'restricted' content: account compromise, malware, lost devices, vulnerability details
-# and privileged accounts. Everything else is 'internal' (tickets name real users).
-SENSITIVE_SUBCATEGORIES = {
-    ("Security", "Suspicious Sign-in"),
-    ("Security", "Malware"),
-    ("Security", "Lost or Stolen Device"),
-    ("Security", "Vulnerability"),
-    ("Access & Identity", "Privileged Access"),
-}
-
-# Quality gate: a ticket is usable as evidence only if it was genuinely resolved and
-# its notes say what was done. Closed tickets (duplicates, no-reply, low-value notes)
-# never pass. Short notes are often terse but useful ("Removed hosts entry. Works."),
-# so the bar is low on length.
-MIN_NOTE_CHARS = 25
-MIN_NOTE_WORDS = 4
-
-
-def passes_quality_gate(row: dict) -> bool:
-    notes = (row["resolution_notes"] or "").strip()
-    return (
-        row["status"] == "resolved"
-        and len(notes) >= MIN_NOTE_CHARS
-        and len(notes.split()) >= MIN_NOTE_WORDS
-        and not notes.lower().startswith("duplicate")
-    )
-
-
-def ticket_sensitivity(row: dict) -> str:
-    return "restricted" if (row["category"], row["subcategory"]) in SENSITIVE_SUBCATEGORIES else "internal"
+from app.policy import passes_quality_gate, ticket_sensitivity
 
 
 # ---------------------------------------------------------------- read inputs
@@ -113,12 +82,12 @@ def prepare_tickets(tickets: list[dict]) -> list[dict]:
             "intent": r["intent"],
             "priority": r["priority"],
             "status": r["status"],
-            "sensitivity": ticket_sensitivity(r),
+            "sensitivity": ticket_sensitivity(r["category"], r["subcategory"]),
             "resolution_notes": r["resolution_notes"] or None,
             "created_at": r["created_at"],
             "resolved_at": r["resolved_at"] or None,
             "is_synthetic": r["is_synthetic"].lower() == "true",
-            "is_reference": passes_quality_gate(r),
+            "is_reference": passes_quality_gate(r["status"], r["resolution_notes"]),
         })
     return out
 
