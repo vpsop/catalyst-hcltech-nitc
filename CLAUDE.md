@@ -62,9 +62,11 @@ app/adapters/embeddings.py  get_embedder / embed_query / embed_texts
 app/adapters/llm.py    chat_json(system, user) -> dict (Groq, JSON mode); LLMError
 app/retrieval.py       hybrid search: find_duplicates, find_evidence, search_tickets, search_kb
 app/classify.py        classify(): neighbour vote, Groq fallback
+app/resolution.py      draft_resolution(): Groq steps citing evidence IDs, checked; draft / needs_review / escalate
 scripts/ingest.py      load the 3 CSVs in data/ into Postgres with embeddings (--reset, --no-embed)
 scripts/search.py      CLI for retrieval
 scripts/classify.py    CLI for classification
+scripts/draft.py       CLI for the resolution draft
 sql/schema.sql         tickets, kb_articles, kb_chunks, analyses, feedback, ticket_events
 ```
 
@@ -117,14 +119,18 @@ The `related_clusters` column in `kb_articles` is carried over from the CSV and 
    - A quick check on 300 tickets: about 13% have no neighbours at 0.50; with 3 or more neighbours the category vote is right about 84% of the time.
    - Tested against the real Groq API (2026-12-10): the fallback returns valid taxonomy labels in about 10 s. LLM-sourced labels carry **no confidence score**, and vague tickets get a confident-looking guess instead of being flagged. The confidence step must handle both.
 
+4. **Resolution draft** (`app/resolution.py`):
+   - Uses `find_evidence` (5 tickets + 5 KB chunks). Only hits with semantic similarity ≥ 0.45 go to Groq, labelled with real IDs (`T-10144`, `KB-016#5`).
+   - One Groq JSON call returns `summary`, `steps` (each with `citations`), `evidence_sufficient` and `questions` for the user.
+   - Each step is checked. Cited IDs that weren't supplied are removed, and a step with no valid citation is dropped. A step is also dropped when fewer than 30% of its content words appear in the evidence it cites.
+   - **escalate** when there is no usable evidence, when the best *cited* evidence is below 0.60 similarity, when the model says the evidence doesn't cover the problem, or when no step survives. Surviving steps are kept as leads only. **needs_review** when steps were dropped, or when the draft is extractive (LLM failed or disabled: top 2 past resolutions quoted). Otherwise **draft**.
+   - Restricted evidence is filtered in SQL before the LLM sees it. Checked: without clearance, the stolen-laptop tickets are never shown and the ticket escalates.
+   - Thresholds are in `config.py` and have not been tuned. Groq takes about 10 s per draft.
+
 ## Next steps (agreed order)
 
-1. **Resolution draft with Groq.** Send `find_evidence` output to the LLM; it writes steps that cite `[T-xxxxx]` and `[KB-xxx]`. Then:
-   - drop any claim it can't back up;
-   - flag the ticket for escalation when the evidence is weak;
-   - never put restricted content in front of a caller who isn't allowed to see it.
-2. A pipeline that runs classify → duplicates → evidence → draft → confidence, and stores the results in `analyses`, `feedback` and `ticket_events`.
-3. A FastAPI API, then hook up the frontend.
+1. A pipeline that runs classify → duplicates → evidence → draft → confidence, and stores the results in `analyses`, `feedback` and `ticket_events`.
+2. A FastAPI API, then hook up the frontend.
 
 After that: MTTR measurement, worked examples, the evaluation report and the README.
 
@@ -136,6 +142,7 @@ uv sync
 uv run python -m scripts.ingest            # --reset to truncate first
 uv run python -m scripts.search "account locked after password change" [--mode evidence]
 uv run python -m scripts.classify "printer jams" --description "..." [--no-llm]
+uv run python -m scripts.draft "vpn certificate error" --description "..." [--sensitivity ...] [--no-llm]
 ```
 
 ## Working rules from the user
