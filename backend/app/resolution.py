@@ -206,8 +206,9 @@ def draft_resolution(
 
     reasons = []
     if best < s.evidence_strong_similarity:
-        reasons.append(f"best cited evidence similarity {best:.2f} < {s.evidence_strong_similarity:.2f}; "
-                       "steps are leads only")
+        what = "best cited evidence" if steps else "best evidence"
+        reasons.append(f"{what} similarity {best:.2f} < {s.evidence_strong_similarity:.2f}"
+                       + ("; steps are leads only" if steps else ""))
     if data.get("evidence_sufficient") is False:
         reasons.append("the model says the evidence does not cover this problem")
     if not steps:

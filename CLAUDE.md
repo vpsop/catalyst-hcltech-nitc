@@ -62,11 +62,14 @@ app/adapters/embeddings.py  get_embedder / embed_query / embed_texts
 app/adapters/llm.py    chat_json(system, user) -> dict (Groq, JSON mode); LLMError
 app/retrieval.py       hybrid search: find_duplicates, find_evidence, search_tickets, search_kb
 app/classify.py        classify(): neighbour vote, Groq fallback
+app/policy.py          ticket_sensitivity() and passes_quality_gate(), shared by ingest and the pipeline
+app/pipeline.py        analyze(): classify -> duplicates -> draft -> confidence -> store
 app/resolution.py      draft_resolution(): Groq steps citing evidence IDs, checked; draft / needs_review / escalate
 scripts/ingest.py      load the 3 CSVs in data/ into Postgres with embeddings (--reset, --no-embed)
 scripts/search.py      CLI for retrieval
 scripts/classify.py    CLI for classification
 scripts/draft.py       CLI for the resolution draft
+scripts/analyze.py     CLI for the whole pipeline (--dry-run, --json)
 sql/schema.sql         tickets, kb_articles, kb_chunks, analyses, feedback, ticket_events
 ```
 
@@ -127,10 +130,22 @@ The `related_clusters` column in `kb_articles` is carried over from the CSV and 
    - Restricted evidence is filtered in SQL before the LLM sees it. Checked: without clearance, the stolen-laptop tickets are never shown and the ticket escalates.
    - Thresholds are in `config.py` and have not been tuned. Groq takes about 10 s per draft.
 
+5. **Pipeline** (`app/pipeline.py`, `analyze(ticket, allowed_sensitivity)`):
+   - Runs classify → `find_duplicates` (any status, top 5) → `draft_resolution`, timing each step. Returns one plain-JSON result dict.
+   - **Overall confidence:** LOW if the draft escalates or classification found nothing. HIGH if the draft is a plain draft, the labels came from the neighbour vote without `needs_review`, and category agreement is ≥ 70%. Otherwise MEDIUM. The decision is recommend, recommend_with_caution or escalate.
+   - **LOW escalation:** goes to the predicted assignment group only when the vote chose it, otherwise to "Service Desk". Clarifying questions are included unless the level is HIGH.
+   - A possible duplicate of an **open** ticket adds `duplicate_of` and a reason ("consider linking"). It doesn't change the level.
+   - `persist=True` stores everything in one transaction. The new ticket goes into `tickets` as `open`, with the next `T-` id, the predicted labels, sensitivity from `app/policy.py` and its embedding, so later tickets find it as a duplicate. Also stored: an `analyses` row with input, result, level, decision and model versions, plus `created` and `analysed` events (assisted).
+   - Checked: account lockout → HIGH. Vague ticket → LOW, sent to Service Desk. A second report of a stored SAP outage → flagged as a duplicate of the open ticket. Stolen laptop → stored as `restricted`.
+   - Known weaknesses:
+     - Priority is a neighbour vote, so an office-wide outage came out P3.
+     - Classification only uses neighbours the caller may see, so an uncleared analyst could label a sensitive ticket as `internal`.
+     - Input is not redacted for PII yet.
+     - The first call takes about 6 s extra to load the embedding model.
+
 ## Next steps (agreed order)
 
-1. A pipeline that runs classify → duplicates → evidence → draft → confidence, and stores the results in `analyses`, `feedback` and `ticket_events`.
-2. A FastAPI API, then hook up the frontend.
+1. A FastAPI API (`/analyze`, `/feedback`, `/tickets/search`, `/tickets/{id}/resolve`, `/metrics/mttr`), then hook up the frontend.
 
 After that: MTTR measurement, worked examples, the evaluation report and the README.
 
@@ -142,6 +157,7 @@ uv sync
 uv run python -m scripts.ingest            # --reset to truncate first
 uv run python -m scripts.search "account locked after password change" [--mode evidence]
 uv run python -m scripts.classify "printer jams" --description "..." [--no-llm]
+uv run python -m scripts.analyze "sap fiori 503" --description "..." [--service ...] [--dry-run] [--json]
 uv run python -m scripts.draft "vpn certificate error" --description "..." [--sensitivity ...] [--no-llm]
 ```
 
