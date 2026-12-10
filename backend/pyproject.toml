@@ -1,17 +1,28 @@
 [project]
 name = "ticket-assistant"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
-authors = [
-    { name = "Varun Pratap Singh", email = "vps.codes@gmail.com" }
-]
+description = "Intelligent IT Ticket Analysis and Resolution Assistant"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "langchain-huggingface>=1.3.0",
+    "numpy>=2.5.5",
+    "pgvector>=0.5.1",
+    "psycopg[binary]>=3.3.10",
+    "pydantic-settings>=2.16.4",
+    "scikit-learn>=1.10.0",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+]
 
-[project.scripts]
-ticket-assistant = "ticket_assistant:main"
+[tool.uv]
+package = false
 
-[build-system]
-requires = ["uv_build>=0.12.7,<0.13.0"]
-build-backend = "uv_build"
+# CPU-only PyTorch: much smaller download, enough for all-MiniLM-L6-v2.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
