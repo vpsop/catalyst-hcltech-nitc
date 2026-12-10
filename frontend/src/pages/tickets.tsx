@@ -19,8 +19,8 @@ const STATUSES: Status[] = ["open", "in_progress", "resolved", "closed"]
 const ANY = "__any"
 const FIELDS = ["q", "category", "subcategory", "assignment_group", "service", "environment", "created_from", "created_to", "limit"] as const
 
-function FilterSelect({ label, value, options, onChange, disabled }: {
-  label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean
+function FilterSelect({ label, value, options, onChange, disabled, any = true }: {
+  label: string; value: string; options: string[]; onChange: (v: string) => void; disabled?: boolean; any?: boolean
 }) {
   return (
     <div className="grid gap-1.5">
@@ -28,7 +28,7 @@ function FilterSelect({ label, value, options, onChange, disabled }: {
       <Select value={value || ANY} items={{ [ANY]: "Any", ...Object.fromEntries(options.map((o) => [o, o])) }} onValueChange={(v) => onChange(v === ANY ? "" : (v as string))} disabled={disabled}>
         <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
         <SelectContent>
-          <SelectItem value={ANY}>Any</SelectItem>
+          {any && <SelectItem value={ANY}>Any</SelectItem>}
           {options.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
         </SelectContent>
       </Select>
@@ -114,7 +114,7 @@ export function TicketsPage() {
                 <Label className="text-xs text-muted-foreground">Created to</Label>
                 <Input type="date" value={draft.created_to} onChange={(e) => set("created_to")(e.target.value)} />
               </div>
-              <FilterSelect label="Show" value={draft.limit} options={["20", "50", "100", "200"]} onChange={set("limit")} />
+              <FilterSelect label="Show" value={draft.limit || "50"} options={["20", "50", "100", "200"]} onChange={set("limit")} any={false} />
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-xs text-muted-foreground">Status</span>

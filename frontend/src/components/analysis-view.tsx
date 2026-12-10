@@ -85,9 +85,9 @@ function DecisionCard({ r }: { r: AnalysisResult }) {
           ) : (
             <>
               <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Timings</h4>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+              <dl className="grid w-fit grid-cols-[auto_auto] gap-x-8 gap-y-1 text-sm">
                 {Object.entries(t).map(([k, v]) => (
-                  <div key={k} className="contents"><dt className="text-muted-foreground">{humanize(k)}</dt><dd className="tabular-nums">{v} ms</dd></div>
+                  <div key={k} className="contents"><dt className="text-muted-foreground">{humanize(k)}</dt><dd className="text-right tabular-nums">{v} ms</dd></div>
                 ))}
               </dl>
             </>
