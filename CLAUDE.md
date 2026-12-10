@@ -161,7 +161,7 @@ The `related_clusters` column in `kb_articles` is carried over from the CSV and 
      - returns 409 if the ticket is already resolved or closed.
    - `GET /metrics/mttr` gives the mean and median hours to resolve, baseline (seed data, synthetic) vs assisted, overall and by priority and category, plus the average seconds from created to analysed.
    - `GET /audit/export` is JSON Lines: one analysis per line with input, result, decision, model versions and its feedback.
-   - Endpoints are sync `def`, so the blocking pipeline runs in the thread pool. A DB outage returns 503. CORS allows the Vite dev server on port 5173.
+   - Endpoints are sync `def`, so the blocking pipeline runs in the thread pool. A DB outage returns 503. CORS allows any origin (`cors_origins = ["*"]`, no credentials are used), because Vite moves to 5174+ when 5173 is taken.
    - LOW escalation without a voted group goes to "Service Desk L1", a real group in the data.
    - Port 8000 may be taken by the older project in `~/Documents/catalyst-hcltech-nitc`. Use `--port 8001` if so.
 

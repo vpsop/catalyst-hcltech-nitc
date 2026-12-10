@@ -45,8 +45,10 @@ class Settings(BaseSettings):
     # Overall confidence (app/pipeline.py)
     confidence_high_category: float = 0.70  # category vote share needed for HIGH
 
-    # API (app/main.py): the Vite dev server
-    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    # API (app/main.py). Any origin: the API uses no cookies or credentials, and the
+    # frontend's port varies (Vite moves to 5174+ when 5173 is taken). Narrow it with
+    # CORS_ORIGINS='["https://..."]' in .env when deploying.
+    cors_origins: list[str] = ["*"]
 
     # LLM (Groq)
     groq_api_key: SecretStr | None = None
