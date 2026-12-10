@@ -1,0 +1,14 @@
+
+__pycache__/
+*.py[cod] 
+.venv/
+
+# Env
+.env
+.env.*
+
+.vscode/
+*.md
+
+.cache/
+*.log
