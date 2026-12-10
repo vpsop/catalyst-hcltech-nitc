@@ -8,7 +8,7 @@ Analyst UI for the ticket assistant: React 19, Vite, TypeScript, Tailwind v4 and
 cd frontend
 npm install
 cp .env.example .env.local   # optional: set VITE_API_URL (default http://localhost:8000)
-npm run dev                  # http://localhost:5173 (the backend allows this origin via CORS)
+npm run dev                  # http://localhost:5173 (or the next free port; the backend allows any origin)
 ```
 
 The backend must be running (`uv run uvicorn app.main:app --reload` from `backend/`).
