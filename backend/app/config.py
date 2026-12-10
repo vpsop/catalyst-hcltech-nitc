@@ -1,0 +1,44 @@
+"""Settings for ingestion, read from backend/.env."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import SecretStr
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", extra="ignore")
+
+    database_url: str = "postgresql://tickets:tickets@localhost:5432/tickets"
+
+    # Must match vector(384) in sql/schema.sql
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    embedding_dim: int = 384
+
+    # Seed data produced by seed/generate_tickets.py and seed/build_kb.py
+    seed_dir: Path = BACKEND_DIR / "seed"
+
+    # Retrieval (app/retrieval.py)
+    retrieval_candidates: int = 50     # rows taken from each of semantic and keyword search
+    rrf_k: int = 60                    # reciprocal rank fusion constant (standard value)
+    duplicate_threshold: float = 0.80  # semantic similarity at which a hit is flagged as a
+                                       # possible duplicate; a starting value, not tuned
+    kb_chunks_per_article: int = 2     # cap so one long article can't fill the evidence list
+
+    # Classification (app/classify.py). Neighbours are resolved/closed tickets.
+    knn_neighbours: int = 10           # how many search hits to look at
+    knn_min_similarity: float = 0.50   # a hit counts as a neighbour at or above this
+    knn_min_neighbours: int = 3        # fewer neighbours than this -> ask the LLM
+    knn_min_agreement: float = 0.60    # category vote share below this -> ask the LLM
+
+    # LLM (Groq)
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    llm_timeout_s: float = 30.0
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
