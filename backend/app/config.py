@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     # Overall confidence (app/pipeline.py)
     confidence_high_category: float = 0.70  # category vote share needed for HIGH
 
+    # API (app/main.py): the Vite dev server
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+
     # LLM (Groq)
     groq_api_key: SecretStr | None = None
     groq_model: str = "openai/gpt-oss-120b"

@@ -49,6 +49,7 @@ class TicketFilters:
     subcategory: str | None = None
     status: list[str] | None = None
     service: str | None = None              # matches any of the ticket's affected services
+    environment: str | None = None
     assignment_group: str | None = None
     created_from: datetime | None = None
     created_to: datetime | None = None
@@ -151,7 +152,7 @@ def _ticket_where(filters: TicketFilters | None, reference_only: bool,
         clauses.append("t.id <> %(exclude_id)s")
         params["exclude_id"] = exclude_id
     f = filters or TicketFilters()
-    for col in ("category", "subcategory", "assignment_group"):
+    for col in ("category", "subcategory", "environment", "assignment_group"):
         value = getattr(f, col)
         if value:
             clauses.append(f"t.{col} = %({col})s")
@@ -265,6 +266,26 @@ def search_tickets(
             possible_duplicate=sim is not None and sim >= settings.duplicate_threshold,
         ))
     return hits
+
+
+def list_tickets(
+    allowed_sensitivity: tuple[str, ...] | list[str],
+    *,
+    filters: TicketFilters | None = None,
+    limit: int = 50,
+) -> list[dict]:
+    """Filtered ticket list without a search query, newest first."""
+    params: dict = {"sensitivity": _check_sensitivity(allowed_sensitivity), "limit": limit}
+    where = _ticket_where(filters, False, None, params)
+    with connect() as conn:
+        return conn.execute(
+            f"""SELECT t.id AS ticket_id, t.title, t.status, t.category, t.subcategory, t.intent,
+                       t.priority, t.service, t.environment, t.assignment_group, t.created_at,
+                       t.resolved_at
+                FROM tickets t WHERE {where}
+                ORDER BY t.created_at DESC, t.id DESC LIMIT %(limit)s""",
+            params,
+        ).fetchall()
 
 
 # ----------------------------------------------------------------- KB search

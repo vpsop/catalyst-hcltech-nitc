@@ -1,4 +1,12 @@
-"""Data rules shared by ingestion and the live pipeline."""
+"""Data rules shared by ingestion, the pipeline and the API."""
+
+# Role (X-Role header) -> sensitivity levels it may see. Not authentication: the
+# prototype trusts the header, as agreed for the hackathon.
+ROLES = {
+    "analyst": ("public", "internal"),
+    "security": ("public", "internal", "restricted"),
+}
+DEFAULT_ROLE = "analyst"
 
 # Tickets in these (category, subcategory) pairs may only be seen by roles allowed
 # 'restricted' content: account compromise, malware, lost devices, vulnerability details
