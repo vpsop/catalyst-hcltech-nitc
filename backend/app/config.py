@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     embedding_dim: int = 384
 
-    # Seed data produced by seed/generate_tickets.py and seed/build_kb.py
-    seed_dir: Path = BACKEND_DIR / "seed"
+    # The 3 synthetic CSVs (tickets, kb_articles, kb_chunks) in data/ at the repo root
+    seed_dir: Path = BACKEND_DIR.parent / "data"
 
     # Retrieval (app/retrieval.py)
     retrieval_candidates: int = 50     # rows taken from each of semantic and keyword search
@@ -34,9 +34,17 @@ class Settings(BaseSettings):
     knn_min_neighbours: int = 3        # fewer neighbours than this -> ask the LLM
     knn_min_agreement: float = 0.60    # category vote share below this -> ask the LLM
 
+    # Resolution draft (app/resolution.py). Starting values, not tuned.
+    draft_ticket_evidence: int = 5         # resolved tickets fetched as evidence
+    draft_kb_evidence: int = 5             # KB sections fetched as evidence
+    evidence_min_similarity: float = 0.45  # weaker hits are not shown to the LLM
+    evidence_strong_similarity: float = 0.60  # best hit below this -> escalate
+    evidence_excerpt_chars: int = 1200     # per evidence item in the prompt
+    step_min_support: float = 0.30         # share of a step's words found in its cited evidence
+
     # LLM (Groq)
     groq_api_key: SecretStr | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     llm_timeout_s: float = 30.0
 
 @lru_cache

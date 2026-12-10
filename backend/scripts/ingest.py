@@ -1,8 +1,7 @@
 """Ingestion: load the seed data into Postgres (schema in sql/schema.sql).
 
-Inputs: three CSV files in backend/seed/, produced by seed/generate_tickets.py and
-seed/build_kb.py. Every ticket is loaded as a standalone row; which tickets duplicate each
-other is evaluation ground truth and stays in seed/clusters.json (not loaded).
+Inputs: three synthetic CSV files in data/ at the repo root (settings.seed_dir).
+Every ticket is loaded as a standalone row.
   tickets.csv                         -> tickets
   kb_articles.csv, kb_chunks.csv      -> kb_articles, kb_chunks
 
@@ -78,7 +77,7 @@ def read_inputs(seed_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
              ("tickets.csv", "kb_articles.csv", "kb_chunks.csv")}
     missing = [str(p) for p in paths.values() if not p.exists()]
     if missing:
-        sys.exit("missing seed files (run seed/generate_tickets.py and seed/build_kb.py):\n  "
+        sys.exit(f"missing seed files in {seed_dir} (set SEED_DIR in backend/.env):\n  "
                  + "\n  ".join(missing))
 
     with paths["tickets.csv"].open(newline="", encoding="utf-8") as f:

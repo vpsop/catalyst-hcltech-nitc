@@ -5,10 +5,9 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 -- Embedding size matches sentence-transformers/all-MiniLM-L6-v2 (384).
 
--- Seed data (loaded by scripts/ingest.py): backend/seed/tickets.csv (tickets) and
--- backend/seed/kb_articles.csv + kb_chunks.csv (knowledge base).
--- Every ticket is a standalone row. Which tickets are duplicates of each other is
--- evaluation ground truth and lives only in backend/seed/clusters.json.
+-- Seed data (loaded by scripts/ingest.py): data/tickets.csv (tickets) and
+-- data/kb_articles.csv + kb_chunks.csv (knowledge base), at the repo root.
+-- Every ticket is a standalone row.
 -- Category / intent / priority values follow that data's fixed taxonomy.
 
 -- ---------------------------------------------------------------------------
@@ -79,7 +78,7 @@ CREATE TABLE kb_articles (
     sensitivity TEXT NOT NULL DEFAULT 'internal'
                 CHECK (sensitivity IN ('public', 'internal', 'restricted')),
     is_synthetic BOOLEAN NOT NULL DEFAULT FALSE,
-    related_clusters TEXT[] NOT NULL DEFAULT '{}',  -- clusters.json ids it answers (evaluation only)
+    related_clusters TEXT[] NOT NULL DEFAULT '{}',  -- carried over from the CSV; not used
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT kb_articles_updated_after_created CHECK (updated_at >= created_at)
