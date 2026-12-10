@@ -50,7 +50,7 @@ ticket -> classify (neighbour vote, LLM fallback) -> duplicates -> evidence (tic
 | Schema | `backend/sql/schema.sql` runs automatically **only on a fresh volume**. After changing the schema, run `docker compose down -v && docker compose up -d` and re-ingest |
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2`, 384 dimensions, normalized, loaded through langchain-huggingface. Run with `HF_HUB_OFFLINE=1` once the model is cached |
 | LLM | Groq (`groq` SDK, JSON mode), model from `GROQ_MODEL`, default `openai/gpt-oss-120b` (Llama 3.3 is no longer offered on this Groq account). No other LLM is used |
-| Frontend | `frontend/` (React 19 + Vite + TS) is from an earlier demo and was not touched in this phase. It may call API endpoints that no longer exist |
+| Frontend | `frontend/`: React 19 + Vite + TS, Tailwind v4, shadcn/ui (Base UI style), react-router. Talks to the API at `VITE_API_URL` (default `http://localhost:8000`). See `frontend/README.md` |
 
 ## Layout (backend/)
 
@@ -167,9 +167,9 @@ The `related_clusters` column in `kb_articles` is carried over from the CSV and 
 
 ## Next steps (agreed order)
 
-1. Hook up the frontend (React + Vite) to the API.
+1. ~~Hook up the frontend (React + Vite) to the API.~~ Done on branch `feature/frontend`: pages Analyze, Tickets, Ticket detail (resolve), MTTR, Audit.
 
-After that: MTTR measurement, worked examples, the evaluation report and the README.
+Next: MTTR measurement, worked examples, the evaluation report and the README.
 
 ## Commands (from backend/)
 
@@ -183,6 +183,8 @@ uv run uvicorn app.main:app --reload [--port 8001]   # API, docs at /docs
 uv run python -m scripts.analyze "sap fiori 503" --description "..." [--service ...] [--dry-run] [--json]
 uv run python -m scripts.draft "vpn certificate error" --description "..." [--sensitivity ...] [--no-llm]
 ```
+
+Frontend (from `frontend/`): `npm install`, `npm run dev` (port 5173), `npm run build`.
 
 ## Working rules from the user
 
