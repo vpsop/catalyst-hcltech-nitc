@@ -1,0 +1,51 @@
+id,title,category,version,approved,owner,sensitivity,is_synthetic,created_at,updated_at,related_clusters
+KB-001,Resetting your password with SSPR and getting your laptop to accept it,Access & Identity,3,true,IAM Operations,public,true,2024-06-12T09:00:00Z,2026-03-04T10:30:00Z,AI-03; AI-04; AI-23
+KB-002,"Setting up Microsoft Authenticator on a new, lost or reset phone",Access & Identity,4,true,IAM Operations,public,true,2024-05-20T09:00:00Z,2026-05-18T14:00:00Z,AI-06; AI-24; AI-29
+KB-003,Troubleshooting single sign-on (SSO) errors for enterprise apps,Access & Identity,2,true,IAM Operations,internal,true,2024-09-02T09:00:00Z,2026-01-22T11:15:00Z,AI-09; AI-25; AI-08; BA-06
+KB-004,Resolving AD account lockouts,Access & Identity,5,true,IAM Operations,internal,true,2024-03-11T09:00:00Z,2026-06-30T16:45:00Z,AI-01; AI-21; AI-22; AI-27
+KB-005,"Getting access to shared folders, apps and VPN through AD groups",Access & Identity,2,true,IAM Operations,internal,true,2024-07-01T09:00:00Z,2025-11-10T09:20:00Z,AI-11; AI-12; AI-20; AI-26
+KB-006,"Joiner, mover and leaver account lifecycle",Access & Identity,3,true,IAM Operations,internal,true,2024-04-15T09:00:00Z,2026-02-09T13:00:00Z,AI-13; AI-14; AI-15; AI-31; AI-16
+KB-007,"Privileged access: CyberArk checkout, admin accounts and temporary local admin",Access & Identity,2,true,PAM Team,restricted,true,2024-08-19T09:00:00Z,2026-04-14T08:30:00Z,AI-17; AI-18; AI-32; DS-13
+KB-008,"Outlook desktop won't open, hangs on Loading Profile or keeps asking for a password",Email & Collaboration,4,true,Messaging & Collaboration,public,true,2024-05-06T09:00:00Z,2026-07-21T12:00:00Z,EC-02; EC-24; EC-19
+KB-009,"Mailbox full, online archive and recovering deleted email",Email & Collaboration,3,true,Messaging & Collaboration,public,true,2024-06-03T09:00:00Z,2025-12-01T09:00:00Z,EC-03; EC-22
+KB-010,"Shared mailboxes and distribution lists: access, sent items and external senders",Email & Collaboration,2,true,Messaging & Collaboration,internal,true,2024-08-12T09:00:00Z,2026-02-17T15:30:00Z,EC-05; EC-06; EC-07; EC-08
+KB-011,"Teams desktop: blank screen, sign-in loop, missing notifications and meeting recordings",Email & Collaboration,3,true,Messaging & Collaboration,public,true,2024-04-22T09:00:00Z,2026-08-05T10:00:00Z,EC-10; EC-11; EC-26; EC-23
+KB-012,OneDrive sync problems and SharePoint 'Access denied',Email & Collaboration,2,true,Messaging & Collaboration,public,true,2024-07-15T09:00:00Z,2026-01-12T09:45:00Z,EC-13; EC-12
+KB-013,"Email in quarantine or Junk, and blocked attachments",Email & Collaboration,3,true,Messaging & Collaboration,internal,true,2024-05-27T09:00:00Z,2026-04-02T13:20:00Z,EC-17; EC-25; BA-18
+KB-014,"Calendar: delegates, meeting rooms and time zone problems",Email & Collaboration,2,true,Messaging & Collaboration,public,true,2024-09-09T09:00:00Z,2025-10-27T11:00:00Z,EC-15; EC-20; EC-27
+KB-015,DRAFT - Teams call quality issues in the office,Email & Collaboration,1,false,Network Operations,internal,true,2026-09-15T09:00:00Z,2026-09-15T09:00:00Z,EC-09
+KB-016,GlobalProtect VPN won't connect or keeps disconnecting,Network & VPN,5,true,Network Operations,public,true,2024-03-18T09:00:00Z,2026-06-08T09:10:00Z,NV-01; NV-05; NV-18
+KB-017,"VPN connected but internal sites don't resolve, are slow, or access is restricted",Network & VPN,3,true,Network Operations,internal,true,2024-06-24T09:00:00Z,2026-03-30T15:00:00Z,NV-02; NV-06; NV-22; NV-17
+KB-018,Connecting to CORP-WIFI and arranging guest Wi-Fi,Network & VPN,2,true,Network Operations,internal,true,2024-04-08T09:00:00Z,2026-05-11T10:00:00Z,NV-08; NV-10; NV-20; NV-07
+KB-019,Zscaler: blocked websites and certificate errors in developer tools,Network & VPN,4,true,Network Security,internal,true,2024-05-13T09:00:00Z,2026-07-01T14:30:00Z,NV-11; NV-12; NV-19
+KB-020,"Wired desk ports, IP conflicts and firewall change requests",Network & VPN,2,true,Network Operations,internal,true,2024-10-07T09:00:00Z,2026-02-23T08:50:00Z,NV-14; NV-21; NV-15
+KB-021,Low disk space and signing in with a temporary profile on Windows,Software & OS,3,true,End User Computing,public,true,2024-04-29T09:00:00Z,2026-01-19T10:00:00Z,SO-02; SO-12
+KB-022,"Installing software: Company Portal, licensed apps and unapproved software",Software & OS,4,true,End User Computing,public,true,2024-03-25T09:00:00Z,2026-05-25T09:00:00Z,SO-05; SO-06; SO-17; SO-13
+KB-023,"Microsoft 365 Apps: unlicensed product, Excel freezing and files locked for editing",Software & OS,3,true,End User Computing,public,true,2024-06-17T09:00:00Z,2026-04-20T16:00:00Z,SO-07; SO-08; SO-21; SO-16
+KB-024,"Windows Update failures, activation watermark and BitLocker recovery after updates",Software & OS,3,true,End User Computing,internal,true,2024-07-08T09:00:00Z,2026-09-01T11:00:00Z,SO-15; SO-22; SO-01
+KB-025,Browsers: legacy apps in IE mode and removing adware extensions,Software & OS,2,true,End User Computing,public,true,2024-08-26T09:00:00Z,2025-09-15T09:00:00Z,SO-09; SO-20
+KB-026,Mac: macOS updates and Jamf Self Service problems,Software & OS,2,true,Mac Support,public,true,2024-09-30T09:00:00Z,2026-06-22T09:30:00Z,SO-10; SO-23
+KB-027,Intune compliance blocks and Autopilot enrolment failures,Software & OS,3,true,End User Computing,internal,true,2024-05-02T09:00:00Z,2026-08-18T13:45:00Z,SO-24; SO-11; SO-03; SO-19
+KB-028,External monitors not working through a Dell WD19/WD22 dock,Hardware,4,true,Desktop Support,public,true,2024-03-04T09:00:00Z,2026-07-14T10:20:00Z,HW-01; HW-17; SO-03
+KB-029,"Laptop not charging, swollen battery or overheating",Hardware,3,true,Desktop Support,public,true,2024-04-01T09:00:00Z,2026-03-16T09:00:00Z,HW-03; HW-04; HW-11
+KB-030,"Printing: follow-me (PaperCut) jobs, adding printers and common printer faults",Hardware,4,true,Print Services,public,true,2024-05-09T09:00:00Z,2026-06-29T15:00:00Z,HW-05; HW-06; HW-07
+KB-031,"Headsets, webcams and wireless keyboards/mice",Hardware,3,true,Desktop Support,public,true,2024-06-10T09:00:00Z,2026-02-02T11:30:00Z,HW-08; HW-09; HW-19
+KB-032,"Damaged laptops, loaners and laptop refresh",Hardware,2,true,Desktop Support,internal,true,2024-07-22T09:00:00Z,2026-05-04T09:00:00Z,HW-10; HW-16; HW-18
+KB-033,"Company mobile phones, eSIM and roaming",Hardware,2,true,Mobile Device Management,public,true,2024-08-05T09:00:00Z,2026-04-27T14:00:00Z,HW-12; HW-13
+KB-034,Meeting room AV: screen sharing and Teams Rooms consoles,Hardware,3,true,Desktop Support,internal,true,2024-09-16T09:00:00Z,2026-10-06T09:00:00Z,HW-14; HW-15
+KB-035,"SAP: locked users, missing authorizations and SAP GUI setup",Business Applications,4,true,SAP Application Support,internal,true,2024-03-21T09:00:00Z,2026-05-12T10:00:00Z,BA-01; BA-02; BA-03
+KB-036,"Salesforce: Outlook integration, access requests and record visibility",Business Applications,3,true,CRM Application Support,internal,true,2024-04-18T09:00:00Z,2026-07-07T09:00:00Z,BA-05; BA-06; BA-08
+KB-037,"Workday and Concur: stuck approvals, delegation, card transactions and self-service",Business Applications,3,true,HR Systems Support,internal,true,2024-05-30T09:00:00Z,2026-03-09T12:00:00Z,BA-09; BA-12; BA-11; BA-10; BA-20
+KB-038,Power BI: scheduled refresh failures and report access,Business Applications,3,true,Enterprise Applications Support,internal,true,2024-06-27T09:00:00Z,2026-08-11T10:30:00Z,BA-16; BA-17; AI-26
+KB-039,"ServiceNow, Jira/Confluence and DocuSign access",Business Applications,2,true,Enterprise Applications Support,internal,true,2024-10-14T09:00:00Z,2026-04-06T09:00:00Z,BA-13; BA-14; BA-18; BA-15
+KB-040,"SQL Server runbook: transaction log full, blocking and failed logins",Database & Server,5,true,Database Administration,restricted,true,2024-02-26T09:00:00Z,2026-09-08T08:00:00Z,DS-01; DS-02; DS-04
+KB-041,Server disk space: Linux /var full and Windows C: drive low,Database & Server,3,true,Server Operations,internal,true,2024-04-04T09:00:00Z,2026-05-19T09:00:00Z,DS-05; DS-06; DS-08
+KB-042,"Backup and restore: Veeam VSS failures, snapshots and restore requests",Database & Server,4,true,Backup & Storage,internal,true,2024-03-14T09:00:00Z,2026-10-13T09:00:00Z,DS-09; DS-10; DS-07; DS-16
+KB-043,"Internal certificates, PostgreSQL connection limits and Linux server access",Database & Server,2,true,Server Operations,internal,true,2024-11-04T09:00:00Z,2026-06-15T09:00:00Z,DS-11; DS-12; DS-15; DS-13
+KB-044,How to report a phishing email and what happens next,Security,4,true,Security Operations Center,public,true,2024-02-19T09:00:00Z,2026-09-22T09:00:00Z,SE-01; SE-02; SE-04
+KB-045,"Defender alerts: malware, potentially unwanted apps and suspicious extensions",Security,3,true,Security Operations Center,internal,true,2024-04-11T09:00:00Z,2026-07-27T09:00:00Z,SE-05; SO-20
+KB-046,"Compromised account response: phishing credential entry, MFA fatigue and risky sign-ins",Security,4,true,Security Operations Center,restricted,true,2024-03-07T09:00:00Z,2026-10-20T09:00:00Z,SE-03; SE-06; SE-07
+KB-047,Lost or stolen laptop or phone,Security,3,true,Security Operations Center,public,true,2024-05-16T09:00:00Z,2026-06-01T09:00:00Z,SE-10
+KB-048,"Data Loss Prevention: blocked emails, USB and cloud uploads",Security,3,true,Information Protection,public,true,2024-06-06T09:00:00Z,2026-08-25T09:00:00Z,SE-08; SE-09
+KB-049,DRAFT - Workaround: Google Chrome closes immediately on launch,Software & OS,1,false,End User Computing,internal,true,2026-12-07T10:00:00Z,2026-12-07T10:00:00Z,SO-14
+KB-050,Vulnerability remediation and Defender ASR rule exceptions,Security,2,true,Security Operations Center,internal,true,2024-12-02T09:00:00Z,2026-11-02T09:00:00Z,SE-11; SE-12; SO-17
